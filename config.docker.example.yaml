@@ -1,0 +1,69 @@
+# brushctl 容器版配置示例
+#
+# 使用前复制一份再改：
+#     cp config.docker.example.yaml config.docker.yaml
+# config.docker.yaml 已在 .gitignore 里，真实的 token 不要提交到仓库。
+
+server:
+  host: 0.0.0.0
+  port: 8787
+  # 面板口令。空 = 只允许本机回环访问（compose 默认也只映射 127.0.0.1:8787）。
+  # 暴露到局域网或经反向代理时必须设一个。
+  token: ""
+  # true = 完全关闭口令校验（内网自用）。公网/不可信网络请保持 false。
+  open: false
+
+db:
+  path: ./data/brushctl.sqlite3
+
+farm:
+  # 搜题酱扩展目录（扩展随仓库放在 src/patches/stj_ext_patched，需含 manifest.json）。
+  extension_dir: "./patches/stj_ext_patched"
+  # 8 GB 内存的 NAS：单槽位实测约 700 MB，2 个槽位空载约 1.5 GB、峰值约 2.5 GB。
+  slots: 2
+  headless: true
+  stealth: true
+  profile_root: ./data/profiles
+  locale: "zh-CN"
+  timezone: "Asia/Shanghai"
+  # 容器里的 Chromium 参数：
+  #   * --disable-dev-shm-usage：Docker 默认 /dev/shm 只有 64 MB，Chromium 做渲染
+  #     缓冲时不够会崩（"Tab crashed"）。compose 里给的 shm_size: 2gb 是主保障，
+  #     这条作为兜底。
+  #   * --autoplay-policy=no-user-gesture-required：脚本替用户点播放，没有用户手势。
+  #   * Chromium 只认最后一个 --disable-features=，多个 feature 必须写在同一行。
+  chromium_args:
+    - --disable-extensions-except={extension_dir}
+    - --load-extension={extension_dir}
+    - --disable-dev-shm-usage
+    - --disable-background-timer-throttling
+    - --disable-renderer-backgrounding
+    - --disable-backgrounding-occluded-windows
+    - --disable-blink-features=AutomationControlled
+    - --mute-audio
+    - --autoplay-policy=no-user-gesture-required
+    - --disable-features=CalculateNativeWinOcclusion,MediaEngagementBypassAutoplayPolicies
+    - --no-first-run
+    - --no-default-browser-check
+
+pool:
+  max_rotate: 3
+  on_quota_exhausted: daily_reset
+  cooldown_minutes: 60
+  energy_check_every: 20
+  lease_ttl_seconds: 90
+
+scheduler:
+  poll_interval: 2.0
+  max_attempts: 3
+  task_lease_seconds: 1800
+  learner_gap_seconds: 30
+
+dxst:
+  api_host: "https://www.daxuesoutijiang.com"
+  api_college_host: "https://www.daxuesoutijiang.com"
+  app_id: "collegepcpi"
+  vcname: "1.18.1"
+  vc: 1181
+  os: "win"
+  source_app_id: "edge"

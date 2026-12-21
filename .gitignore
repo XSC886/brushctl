@@ -1,0 +1,30 @@
+# ---- 本地部署配置（含面板口令），从 config.docker.example.yaml 复制 ----
+config.docker.yaml
+.env
+
+# ---- 运行时数据 / 挂载卷 ----
+volumes/
+src/data/
+
+# ---- 种子数据（数据库快照 / 题库 / 字体表，按需自备，不入库）----
+src/data.seed/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# ---- 日志与临时文件 ----
+*.log
+*.tmp
+*.bak
+.fixbak*/
+.docs_old/
+*.zip
+
+# ---- 系统 / 编辑器 ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

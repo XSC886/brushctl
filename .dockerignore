@@ -1,0 +1,32 @@
+# 构建上下文里不要带上这些东西。
+# 尤其是 runtime/ 和 data/ —— 前者是 Windows 版随包的 Chromium（746 MB，
+# Linux 镜像里用不上，容器用的是官方镜像自带的），后者是运行时数据。
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.ruff_cache
+
+# Windows 版的历史备份与探针
+src/tools/
+.fixbak*/
+.docs_old/
+*.zip
+
+# 运行期数据（由 compose 的 volumes 挂进来，不进镜像）
+volumes/
+src/data/
+# ⚠️ 但 data.seed 要进镜像（种子数据：数据库快照 / 题库 / 字体表）
+!src/data.seed/
+!src/data.seed/**
+
+# 群晖可能生成的垃圾文件
+@eaDir/
+#recycle/
+
+# 编辑器/系统垃圾
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

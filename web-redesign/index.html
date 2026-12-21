@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151d29" media="(prefers-color-scheme: dark)">
+<title>BrushCtl</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234a74b5'/%3E%3Cpath d='M7 10q4.5-1.5 9 1 4.5-2.5 9-1v12q-4.5-1.5-9 1-4.5-2.5-9-1z M16 11v12' fill='none' stroke='white' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=0">
+</head>
+<body>
+
+<!-- 图标库：全部内嵌，不依赖任何外部资源 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1z M12 6v14"/></symbol>
+    <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-tasks" viewBox="0 0 24 24"><path d="M3 6l2 2 3.5-4 M3 16l2 2 3.5-4 M12.5 6.5H21 M12.5 16.5H21"/></symbol>
+    <symbol id="i-logs" viewBox="0 0 24 24"><path d="M4 17l6-6-6-6 M12 19h8"/></symbol>
+    <symbol id="i-pool" viewBox="0 0 24 24"><path d="M12 2.5l9 4.5-9 4.5L3 7z M3 12l9 4.5 9-4.5 M3 17l9 4.5 9-4.5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1.5 14h5 M9.5 8h5 M17.5 16h5"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14 M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18 M6 6l12 12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M12 20h9 M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18 M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2 M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6 M10 11v6 M14 11v6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16 M3 21v-5h5 M3 12A9 9 0 0 1 18.5 5.8L21 8 M21 3v5h-5"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6 M15 3h6v6 M10 14L21 3"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5 M5 12l7-7 7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14 M19 12l-7 7-7-7"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8 M12 17v4"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2 M17 3h2a2 2 0 0 1 2 2v2 M21 17v2a2 2 0 0 1-2 2h-2 M7 21H5a2 2 0 0 1-2-2v-2 M7 12h10"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M17 8l-5-5-5 5 M12 3v12"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94 M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19 M1 1l22 22"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13 M8 12h13 M8 18h13 M3.5 6h.01 M3.5 12h.01 M3.5 18h.01"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5 M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+    <symbol id="i-broom" viewBox="0 0 24 24"><path d="M19 3l-7 7 M9.5 9.5l5 5 M4 21l2-6 3.5-1.5 5 5L11 22z"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3 M21 14v.01 M14 21h3 M21 17v4"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- 桌面端侧边栏（手机端隐藏，改用底部导航） -->
+  <aside class="side" aria-label="主导航">
+    <div class="brand"><span class="logo"><svg class="ic"><use href="#i-logo"/></svg></span>BrushCtl</div>
+    <div class="grp">工作区</div>
+    <button class="tab active" data-tab="overview"><svg class="ic"><use href="#i-overview"/></svg>概览</button>
+    <button class="tab" data-tab="courses"><svg class="ic"><use href="#i-book"/></svg>课程</button>
+    <button class="tab" data-tab="tasks"><svg class="ic"><use href="#i-tasks"/></svg>任务</button>
+    <button class="tab" data-tab="logs"><svg class="ic"><use href="#i-logs"/></svg>日志</button>
+    <div class="grp">资源</div>
+    <button class="tab" data-tab="learners"><svg class="ic"><use href="#i-users"/></svg>学习者</button>
+    <button class="tab" data-tab="pool"><svg class="ic"><use href="#i-pool"/></svg>号池</button>
+    <div class="grp">系统</div>
+    <button class="tab" data-tab="settings"><svg class="ic"><use href="#i-settings"/></svg>设置</button>
+  </aside>
+
+  <div class="stage">
+    <header class="top">
+      <span class="logo"><svg class="ic"><use href="#i-logo"/></svg></span>
+      <h1 id="page-title">概览</h1>
+      <div class="chips" id="chips"></div>
+      <span class="spacer"></span>
+      <i class="dot" id="live" title="自动刷新中"></i>
+    </header>
+    <div class="netbar" id="netbar" hidden role="alert"></div>
+
+    <main>
+      <!-- ============================== 概览 -->
+      <section id="tab-overview" class="panel active">
+        <div id="alert" class="alert" hidden></div>
+
+        <section class="blk">
+          <div class="kpis" id="cards"></div>
+        </section>
+
+        <div class="two">
+          <section class="blk">
+            <div class="blk-head">
+              <h3>学习者进度</h3>
+              <span class="inline"><button class="tiny ghost" onclick="selectTab('courses')">课程管理<svg class="ic"><use href="#i-chev-r"/></svg></button></span>
+            </div>
+            <div class="blk-body flush" id="learner-progress"><div class="empty">加载中…</div></div>
+          </section>
+
+          <div class="stack">
+            <section class="blk">
+              <div class="blk-head"><h3>浏览器槽位</h3></div>
+              <div class="blk-body" id="slots"><span class="muted">加载中…</span></div>
+            </section>
+
+            <section class="blk">
+              <div class="blk-head">
+                <h3>题库</h3><span class="sub" id="bank-overview-hint"></span>
+                <span class="inline">
+                  <button class="tiny" onclick="openBank()"><svg class="ic"><use href="#i-db"/></svg>查看题库</button>
+                  <button class="tiny ghost" onclick="dropBare()"><svg class="ic"><use href="#i-broom"/></svg>清理裸答案</button>
+                </span>
+              </div>
+              <div class="blk-body hint" id="bank-overview">加载中…</div>
+            </section>
+          </div>
+        </div>
+
+        <section class="blk">
+          <div class="blk-head">
+            <h3>浏览器档案</h3><span class="sub" id="profiles-hint"></span>
+            <span class="inline">
+              <button class="tiny" id="profiles-toggle" aria-expanded="false" aria-controls="profiles-body" onclick="toggleProfiles()">展开</button>
+              <button class="tiny ghost" onclick="recountProfiles()" data-busy="recount"><svg class="ic"><use href="#i-refresh"/></svg>重新统计</button>
+              <button class="tiny" onclick="cleanAllCache()" data-busy="cleanall"><svg class="ic"><use href="#i-broom"/></svg>一键清理缓存</button>
+            </span>
+          </div>
+          <div class="blk-body flush" id="profiles-body" hidden>
+            <div class="tablewrap"><table id="profiles-table" class="rt"></table></div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ============================== 号池 -->
+      <section id="tab-pool" class="panel">
+        <div class="toolbar">
+          <button class="primary" onclick="openLogin('dx')"><svg class="ic"><use href="#i-plus"/></svg>添加账号</button>
+          <button onclick="openPaste('pool')">粘贴 Cookie</button>
+          <span class="hint" id="pool-hint"></span>
+        </div>
+        <section class="blk">
+          <div class="rows g-pool" id="pool-table"><div class="empty">加载中…</div></div>
+        </section>
+      </section>
+
+      <!-- ============================== 学习者 -->
+      <section id="tab-learners" class="panel">
+        <div class="toolbar">
+          <button class="primary" onclick="openLogin('chaoxing')"><svg class="ic"><use href="#i-plus"/></svg>添加学习者</button>
+          <button onclick="openPaste('learner')">粘贴 Cookie</button>
+          <span class="hint">扫描后到「课程」里查看和刷课</span>
+        </div>
+        <section class="blk">
+          <div class="rows g-learn" id="learner-table"><div class="empty">加载中…</div></div>
+        </section>
+      </section>
+
+      <!-- ============================== 课程 -->
+      <section id="tab-courses" class="panel">
+        <section class="blk course-panel" aria-labelledby="course-count-title">
+          <div class="course-bar">
+            <div class="course-pick">
+              <select id="course-owner" aria-label="选择学习者" onchange="pickCourses(this.value)"></select>
+              <div class="search">
+                <svg class="ic"><use href="#i-search"/></svg>
+                <input type="search" id="find-course" aria-label="搜索当前学习者的课程" placeholder="搜索该学习者的课程" autocomplete="off" oninput="renderCourses()">
+              </div>
+            </div>
+            <div class="course-filter">
+              <span class="ttl" id="course-count-title">课程 <span class="muted" id="course-count"></span></span>
+              <label class="chip-toggle"><input type="checkbox" id="show-closed" onchange="courseFilterChanged()"><span>显示已结课</span></label>
+              <label class="chip-toggle"><input type="checkbox" id="show-hidden" onchange="courseFilterChanged()"><span>显示已隐藏</span></label>
+            </div>
+          </div>
+          <div id="course-groups"><div class="empty">加载中…</div></div>
+        </section>
+      </section>
+
+      <!-- ============================== 任务 -->
+      <section id="tab-tasks" class="panel">
+        <div class="toolbar">
+          <button class="primary" onclick="openTask()"><svg class="ic"><use href="#i-plus"/></svg>新建任务</button>
+          <span class="hint">每个学习者一条队列，刷完一门自动下一门</span>
+        </div>
+        <input type="hidden" id="task-filter" value="">
+        <div class="filters" id="task-filters" role="group" aria-label="按状态筛选"></div>
+        <div id="task-groups"><div class="empty">加载中…</div></div>
+      </section>
+
+      <!-- ============================== 日志 -->
+      <section id="tab-logs" class="panel panel-logs">
+        <div class="toolbar logbar">
+          <div class="seg" role="group" aria-label="日志详细程度">
+            <button type="button" class="logmode active" data-mode="brief" onclick="setLogMode('brief')">简洁</button>
+            <button type="button" class="logmode" data-mode="full" onclick="setLogMode('full')">详细</button>
+          </div>
+          <span class="scope" id="log-scope" hidden></span>
+          <span class="spacer"></span>
+          <span class="livetxt" id="log-live"><i></i>实时更新</span>
+        </div>
+        <div class="logbox" id="logbox"></div>
+      </section>
+
+      <!-- ============================== 设置 -->
+      <section id="tab-settings" class="panel">
+        <section class="blk">
+          <div id="settings" class="form"><div class="empty">加载中…</div></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- 手机底部导航 -->
+  <nav class="tabbar" aria-label="主导航">
+    <button class="tab active" data-tab="overview"><svg class="ic"><use href="#i-overview"/></svg>概览</button>
+    <button class="tab" data-tab="courses"><svg class="ic"><use href="#i-book"/></svg>课程</button>
+    <button class="tab" data-tab="tasks"><svg class="ic"><use href="#i-tasks"/></svg>任务</button>
+    <button class="tab" data-tab="logs"><svg class="ic"><use href="#i-logs"/></svg>日志</button>
+    <button id="tab-more" aria-haspopup="true" aria-expanded="false" onclick="toggleMore()"><svg class="ic"><use href="#i-more"/></svg>更多</button>
+  </nav>
+  <div class="more" id="more-menu" hidden onclick="if (event.target === this) toggleMore(false)">
+    <div class="more-card" role="menu">
+      <button class="tab" data-tab="learners" role="menuitem"><svg class="ic"><use href="#i-users"/></svg>学习者</button>
+      <button class="tab" data-tab="pool" role="menuitem"><svg class="ic"><use href="#i-pool"/></svg>号池</button>
+      <button class="tab" data-tab="settings" role="menuitem"><svg class="ic"><use href="#i-settings"/></svg>系统设置</button>
+    </div>
+  </div>
+</div>
+
+<!-- 登录向导 -->
+<div class="modal" id="modal-login" role="dialog" aria-modal="true" aria-labelledby="login-title">
+  <div class="sheet">
+    <div class="sheet-h">
+      <h3 id="login-title">登录并抓取 Cookie</h3>
+      <button class="icon ghost" onclick="closeModal()" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheet-b">
+      <p class="hint tight" id="login-desc"></p>
+      <label class="fld"><span class="lbl">备注名</span><input id="login-label" placeholder="acc01" autocomplete="off"></label>
+      <label class="fld" id="login-platform-row"><span class="lbl">平台</span><select id="login-platform"></select></label>
+      <div class="qr-box" id="login-qr-box" hidden>
+        <img id="login-qr" alt="登录二维码" width="180" height="180">
+        <div class="qr-tip" id="login-qr-tip"></div>
+        <button class="tiny" onclick="refreshQr(this)"><svg class="ic"><use href="#i-refresh"/></svg>二维码过期了？换一张</button>
+      </div>
+      <div id="login-pwd-box" hidden>
+        <label class="fld"><span class="lbl">账号</span><input id="login-account" autocomplete="username" placeholder="手机号"></label>
+        <label class="fld"><span class="lbl">密码</span><input id="login-password" type="password" autocomplete="current-password" placeholder="密码"></label>
+      </div>
+      <div class="status" id="login-status">等待开始…</div>
+    </div>
+    <div class="actions">
+      <button class="ghost" onclick="closeModal()">关闭</button>
+      <button id="btn-login-capture" onclick="captureLogin()" disabled>抓取 Cookie</button>
+      <button id="btn-login-save" onclick="saveLogin()" disabled>保存</button>
+      <button class="primary" id="btn-login-pwd" onclick="startLoginPwd()" hidden>账号密码登录</button>
+      <button class="primary" id="btn-login-start" onclick="startLogin()">开始</button>
+    </div>
+  </div>
+</div>
+
+<!-- 粘贴 Cookie -->
+<div class="modal" id="modal-paste" role="dialog" aria-modal="true" aria-labelledby="paste-title">
+  <div class="sheet">
+    <div class="sheet-h">
+      <h3 id="paste-title">粘贴 Cookie</h3>
+      <button class="icon ghost" onclick="closeModal()" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheet-b">
+      <label class="fld"><span class="lbl">备注名</span><input id="paste-label" placeholder="acc02" autocomplete="off"></label>
+      <label class="fld" id="paste-platform-row"><span class="lbl">平台</span><select id="paste-platform"></select></label>
+      <label class="fld"><span class="lbl">Cookie</span><textarea id="paste-cookie" rows="5" placeholder="DXUSS=xxxx; pcuid=yyy" autocomplete="off" spellcheck="false"></textarea></label>
+    </div>
+    <div class="actions">
+      <button class="ghost" onclick="closeModal()">取消</button>
+      <button class="primary" onclick="submitPaste()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 新建任务 -->
+<div class="modal" id="modal-task" role="dialog" aria-modal="true" aria-labelledby="task-title">
+  <div class="sheet">
+    <div class="sheet-h">
+      <h3 id="task-title">新建任务</h3>
+      <button class="icon ghost" onclick="closeModal()" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheet-b">
+      <div class="row2">
+        <label class="fld"><span class="lbl">学习者</span><select id="task-learner" onchange="taskLearnerChanged()"></select></label>
+        <label class="fld"><span class="lbl">类型</span><select id="task-kind" onchange="taskKindChanged()"></select></label>
+      </div>
+      <label class="fld" style="margin-bottom:4px"><span class="lbl">课程</span><select id="task-course"></select></label>
+      <p class="hint tight" id="task-course-hint"></p>
+
+      <div id="task-group-brush" class="tgroup">
+        <label class="check"><input type="checkbox" id="task-dotest"> 章节测验</label>
+        <label class="check" title="题库缺答案时先试交一次，从成绩页抄正确答案再重做交满分。
+必须确认这张卷子交完还能重做（页面剩 ≥2 次提交机会，或有「重做」入口）才会交；
+只能提交一次的章节测验一律跳过，只存草稿。">
+          <input type="checkbox" id="task-quizprobe"> 缺答案先试交</label>
+        <div class="hint" id="bank-hint"></div>
+        <div class="inline">
+          <label class="check">倍速
+            <select id="task-rate">
+              <option selected>1</option><option>1.25</option>
+              <option>1.5</option><option>1.75</option><option>2</option>
+            </select></label>
+          <button class="tiny" onclick="deepScanCurrent()" id="task-deep"><svg class="ic"><use href="#i-scan"/></svg>深扫课程</button>
+          <button class="tiny ghost" onclick="clearScanLog()">清日志</button>
+        </div>
+        <pre id="scan-log" class="scanlog"></pre>
+      </div>
+
+      <div id="task-group-todo" class="tgroup">
+        <p class="hint" id="task-todo-hint"></p>
+      </div>
+
+      <div id="task-group-scan" class="tgroup">
+        <label class="check" title="只统计会入库多少题，不真的写题库。">
+          <input type="checkbox" id="task-scan-dry"> 只试算不入库</label>
+        <label class="fld"><span class="lbl">只扫这几节（可留空）</span>
+          <input type="text" id="task-scan-only" placeholder="例如：8.3, 9.1（留空=整门课）"></label>
+        <label class="fld"><span class="lbl">最多扫多少节</span>
+          <input type="number" id="task-scan-limit" min="0" value="0" placeholder="0 = 不限"></label>
+        <p class="hint">
+          扫题会逐节打开「章节测验」的成绩页，只把<b>答对的题</b>按<b>文字</b>存进题库
+          （字母会换成选项原文）。它<b>不会</b>替你交卷、也不重做，所以不烧次数。
+          没交过的卷子会被跳过 —— 先把那节刷完再来扫。
+        </p>
+      </div>
+    </div>
+    <div class="actions">
+      <span class="muted">加完一门可以接着选下一门</span>
+      <button class="ghost" onclick="closeModal()">关闭</button>
+      <button class="primary" onclick="submitTask()">加入队列</button>
+    </div>
+  </div>
+</div>
+
+<!-- 题库 -->
+<div class="modal" id="modal-bank" role="dialog" aria-modal="true" aria-labelledby="bank-title">
+  <div class="sheet wide">
+    <div class="sheet-h">
+      <h3 id="bank-title">题库 <span class="muted" id="bank-count"></span></h3>
+      <button class="icon ghost" onclick="closeModal()" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheet-b flush">
+      <div style="padding:12px 14px 4px">
+        <div class="bank-tools">
+          <input id="bank-q" type="search" placeholder="搜题干 / 答案 / 来源" oninput="debounceBank()" autocomplete="off">
+          <select id="bank-order" onchange="bankSearch()">
+            <option value="new">最近入库</option>
+            <option value="old">最早入库</option>
+          </select>
+          <button onclick="bankSearch()"><svg class="ic"><use href="#i-search"/></svg>搜索</button>
+          <label class="check"><input type="checkbox" id="bank-bareonly" onchange="bankSearch()"> 只看裸答案</label>
+        </div>
+        <div class="bank-tools">
+          <span class="muted">导出</span>
+          <button class="tiny" onclick="bankExport('json')" title="完整备份，含选项原文，可再导入"><svg class="ic"><use href="#i-download"/></svg>JSON</button>
+          <button class="tiny" onclick="bankExport('csv')" title="Excel 可直接打开"><svg class="ic"><use href="#i-download"/></svg>CSV</button>
+          <button class="tiny" onclick="bankExport('txt')" title="一行一题：题干 TAB 答案"><svg class="ic"><use href="#i-download"/></svg>TXT</button>
+          <span class="spacer"></span>
+          <button class="tiny" onclick="$('#bank-file').click()"><svg class="ic"><use href="#i-upload"/></svg>导入文件…</button>
+          <input type="file" id="bank-file" accept=".json,.csv,.txt" hidden onchange="bankImportFile(this)">
+          <label class="check" title="勾上则用导入的答案覆盖同题旧答案；默认只补新题，不动已有的">
+            <input type="checkbox" id="bank-overwrite"> 覆盖同题</label>
+        </div>
+      </div>
+      <div class="rows g-bank banklist" id="bank-table"></div>
+    </div>
+    <div class="actions">
+      <button class="tiny ghost" onclick="bankPage(-1)">← 上一页</button>
+      <span class="muted" id="bank-page" style="margin:0"></span>
+      <button class="tiny ghost" onclick="bankPage(1)">下一页 →</button>
+      <span class="spacer"></span>
+      <button class="primary" onclick="closeModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" onclick="this.className = 'toast'"></div>
+<script src="app.js?v=0"></script>
+</body>
+</html>

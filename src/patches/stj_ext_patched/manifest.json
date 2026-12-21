@@ -1,0 +1,299 @@
+{
+  "action": {
+    "default_icon": {
+      "128": "logo-icon.fa58795c.png",
+      "16": "logo-icon.fa58795c.png",
+      "32": "logo-icon.fa58795c.png",
+      "48": "logo-icon.fa58795c.png"
+    },
+    "default_title": "大学搜题酱"
+  },
+  "author": "fangjingchao",
+  "background": {
+    "service_worker": "static/background/index.js"
+  },
+  "commands": {
+    "screenshot": {
+      "description": "截图快捷键",
+      "suggested_key": {
+        "default": "Alt+C",
+        "mac": "Alt+C",
+        "windows": "Alt+C"
+      }
+    }
+  },
+  "content_scripts": [
+    {
+      "all_frames": true,
+      "css": [],
+      "js": [
+        "chaoxing_catalog.660df3e7.js"
+      ],
+      "matches": [
+        "https://mooc2-ans.chaoxing.com/mooc2-ans/mycourse/studentcourse*"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "all_frames": true,
+      "css": [],
+      "js": [
+        "chaoxing_classroom_quiz.a0ee7944.js"
+      ],
+      "matches": [
+        "https://mobilelearn.chaoxing.com/page/quiz/stu/answerQuestion2*",
+        "https://mobilelearn.chaoxing.com/page/quiz/stu/quizStudentQuestion*"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "all_frames": true,
+      "css": [],
+      "js": [
+        "chaoxing_innerbook.d506218a.js"
+      ],
+      "matches": [
+        "https://readsvr-fanya.sslibrary.com/n/readsvr/book/mooc/*"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "all_frames": true,
+      "css": [],
+      "js": [
+        "chaoxing_task_plan.86932b60.js"
+      ],
+      "matches": [
+        "https://task.chaoxing.com/userStudyPlan/myPlanList*"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "css": [],
+      "js": [
+        "cx.0d72b60b.js"
+      ],
+      "matches": [
+        "https://*.chaoxing.com/*",
+        "https://*.xuexitong.com/*"
+      ]
+    },
+    {
+      "all_frames": true,
+      "css": [],
+      "js": [
+        "ketangpaiResourcePptFrame.0c5d10ce.js"
+      ],
+      "matches": [
+        "https://openapiv5.ketangpai.com/PluginApp/to/*",
+        "https://document.ketangpai.com/*"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "css": [],
+      "js": [
+        "main.7ee886d8.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    },
+    {
+      "all_frames": true,
+      "css": [],
+      "js": [
+        "welearn_frame.49ad4d65.js"
+      ],
+      "matches": [
+        "https://centercourseware.sflep.com/*"
+      ],
+      "run_at": "document_end"
+    },
+    {
+      "css": [],
+      "js": [
+        "welearn_media_policy.82e7065c.js"
+      ],
+      "matches": [
+        "https://welearn.sflep.com/student/StudyCourse.aspx*",
+        "https://welearn.sflep.com/Student/StudyCourse.aspx*",
+        "https://welearn.sflep.com/student/studycourse.aspx*",
+        "https://welearn.sflep.com/Student/studycourse.aspx*",
+        "https://welearn.sflep.com/student/TryCourse.aspx*",
+        "https://welearn.sflep.com/Student/TryCourse.aspx*",
+        "https://welearn.sflep.com/student/trycourse.aspx*",
+        "https://welearn.sflep.com/Student/trycourse.aspx*"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "css": [],
+      "js": [
+        "zhsIndex.8b2f903d.js"
+      ],
+      "matches": [
+        "https://onlineweb.zhihuishu.com/*"
+      ],
+      "run_at": "document_end"
+    },
+    {
+      "all_frames": true,
+      "css": [],
+      "js": [
+        "zhsPolymasResourcePlayer.e3e0b41a.js"
+      ],
+      "matches": [
+        "https://polymas.com/resource/online*"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "all_frames": true,
+      "css": [],
+      "js": [
+        "zhsSourceDocumentBridge.bad67b94.js"
+      ],
+      "matches": [
+        "https://hike-doc-online-h5.zhihuishu.com/alweb.html*"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "all_frames": false,
+      "css": [
+        "SideBar.45e5288b.css"
+      ],
+      "js": [
+        "SideBar.d70b0916.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "brcBridge.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "css": []
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
+  "description": "大学搜题酱插件",
+  "externally_connectable": {
+    "matches": [
+      "<all_urls>"
+    ]
+  },
+  "host_permissions": [
+    "https://*/*",
+    "<all_urls>"
+  ],
+  "icons": {
+    "128": "logo-icon.fa58795c.png",
+    "16": "logo-icon.fa58795c.png",
+    "32": "logo-icon.fa58795c.png",
+    "48": "logo-icon.fa58795c.png"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAq2NcK5deXo3kJNWZuTRN1EsaQZPVKqk9VnFQrdqmaM0yLIRPLfQ/T3o5zDyxmK6VXacu/G82Z5dWbryos9sZ7pXZDKilfPJzZcCq+ilC1PEm8MUgWXc0MbzoL875/eh2Cnqet1COS3PY/xsRTU8pIjAunrPTrJNinyZEfg4zs7zXZX/ePvV7AkBuOkMqXT1fdj66a4AiJmiV3Vg4kRIq2CZ8H1fXCMQRqxreSZpQGkYY10z+h8/hSuxySN3oMuCf78xi/brbcqN0ozS4iztwh7IjHhzspoMKLWckNN5h7DLuG2xelNdr/beeqqo7Z2M76qLLXfdwNYU+spzGCuJkwwIDAQAB",
+  "manifest_version": 3,
+  "name": "大学搜题酱插件",
+  "options_ui": {
+    "open_in_tab": true,
+    "page": "options.html"
+  },
+  "permissions": [
+    "storage",
+    "scripting",
+    "contentSettings",
+    "background",
+    "activeTab",
+    "cookies",
+    "tabs"
+  ],
+  "version": "1.18.1",
+  "web_accessible_resources": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "resources": [
+        "lib/TyprMd5.js",
+        "node_modules/highlight.js/styles/default.css"
+      ]
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "resources": [
+        "icon-arrow.6917f8a7.svg",
+        "quote.32c71e81.svg",
+        "down.1db39c04.svg",
+        "rectangle.fb6f3566.svg",
+        "close-icon.e9c98a1d.svg",
+        "capture-search-loading.6ebb3eaf.png",
+        "icon-btn-right-arrow-grey.930afeb7.png",
+        "icon-btn-right-arrow.0d903d53.png",
+        "file_fail.4b080896.png",
+        "file_icon0.3cfae1f5.png",
+        "file_icon1.65b2eb9e.svg",
+        "file_icon2.51729b6a.svg",
+        "file_icon3.c1d67127.svg",
+        "file_icon4.0d39c19e.svg",
+        "file_icon5.0f7cfbd8.svg",
+        "file_loading.592ab9f0.png",
+        "brush-course-icon.6dbc9fd4.png",
+        "handle-panel-hide.c665db1e.png",
+        "icon-selected.80b45b4d.png",
+        "brush-course-icon-vip.1112ad76.png",
+        "icon-arrow-up.4d09a770.svg",
+        "download-icon.38d3fe97.png",
+        "icon-success.52d41fd9.png",
+        "txt-file-icon.e71f2a76.svg",
+        "default-link-icon.2fabd9c6.png",
+        "icon-loading.6ef182f2.png",
+        "icon-error.75b31abe.png",
+        "icon-copy.0894a10a.png",
+        "calculator-class-icon.29477e00.svg",
+        "s-p-zs-ac.55d80c4c.webp",
+        "s-p-zs-ac-vip.418f90a5.webp",
+        "s-p-zs.89840021.png",
+        "j-t-zs.7dfbf277.png",
+        "icon-vip-robot.2a25a8e1.svg",
+        "hosting-tips.52f9a486.png",
+        "file-class-icon.1f93a3ad.png",
+        "search-question-icon.a2dc3082.png",
+        "textarae-send-btn.48e3d293.png",
+        "textarae-send-btn-vip.4e947593.png",
+        "translate-class-icon.aab1f5b3.png",
+        "web-page-class-icon.87b09b1d.png",
+        "tools-more-icon.38faaaa2.svg",
+        "icon-stop.88799e87.svg",
+        "icon-arrow-huaci.78ab0878.svg",
+        "right-icon-active.3b0a9e41.png",
+        "right-icon-default.cb8c8d7c.png",
+        "icon-chat-model-header-close.05dbaf20.png",
+        "history-empty.78b02df2.png",
+        "banner-gift.ec7380b2.png",
+        "close.d7f29c59.png",
+        "warn.f9873e18.png"
+      ]
+    },
+    {
+      "resources": [
+        "brcBridge.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+# brushctl 容器版 —— 群晖 DSM 7.2 / Container Manager 用
+#
+# 起法（在 NAS 的 SSH 里，进到本目录）：
+#     sudo docker compose up -d --build
+# 或者在 Container Manager → 项目 → 新增 → 选这个目录的 compose 文件。
+#
+# ⚠️ 群晖的 Container Manager「项目」界面用的是它自己的 compose 实现，
+#    对 `shm_size` 和 `user` 的支持跟原生 docker compose 一致，可以直接用。
+
+services:
+  brushctl:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: brushctl:latest
+    container_name: brushctl
+    restart: unless-stopped
+
+    ports:
+      # 左边是 NAS 上的端口，右边是容器内端口。改成 18787:8787 之类可以避开冲突。
+      - "127.0.0.1:8787:8787"
+
+    # ★ 必须给足共享内存。
+    # Docker 默认只给 /dev/shm 64 MB，Chromium 拿它做渲染缓冲，
+    # 播放视频 / 开多个 iframe 时会直接崩（日志表现是 "Tab crashed"、
+    # "Target closed"，而且没有任何 Python 异常 —— 很难查）。
+    # Playwright 官方文档要求 IPC 至少 2 GB。`--ipc=host` 在群晖上大概率
+    # 不可用（DSM 对 host 命名空间有隔离），所以用 shm_size。
+    shm_size: 2gb
+
+    volumes:
+      # 数据目录。**可以不挂** —— 镜像里已经带了一份种子数据（数据库、
+      # 题库、字体表，见 src/data.seed/），不挂的话数据活在容器里，
+      # `docker compose down` 之后就没了。
+      #
+      # 挂出来的好处：
+      #   * 容器重建数据不丢
+      #   * 群晖 File Station 里能直接看到、能单独备份
+      #   * 想重置就把目录清空再重启（entrypoint 会重新铺种子）
+      #
+      # 群晖上建议换成共享文件夹的绝对路径：可以直接改这一行，或在同目录
+      # .env 里设 BRUSHCTL_DATA=/volume1/docker/brushctl-data
+      - ${BRUSHCTL_DATA:-./volumes/data}:/app/data
+      # 配置。改完 restart 容器即可生效，不用重建镜像。
+      # 不挂也有一份默认的（镜像里的 config.docker.yaml → /app/config.yaml）。
+      - ./config.docker.yaml:/app/config.yaml:ro
+      # 扩展补丁用镜像内置的那份（/app/patches/stj_ext_patched）。
+      # 要换版本时把这个打开，会覆盖镜像里的 —— 注意改路径。
+      # - ./src/patches/stj_ext_patched:/app/patches/stj_ext_patched:ro
+
+    environment:
+      TZ: Asia/Shanghai
+      # 容器里没显示器：登录只走扫码 / 账号密码
+      BRC_LOGIN_HEADLESS: "1"
+      PYTHONUTF8: "1"
+
+    # 内存上限。8 GB 的 NAS 上留 5 GB 给容器，剩下给 DSM 和别的套件。
+    # 2 个槽位峰值约 2.5 GB，这个上限足够；超过就说明有问题，让它被 OOM 杀掉
+    # 比拖死整个 DSM 好。
+    mem_limit: 5g
+
+    # 重启容器时别把正在刷的课打断得太粗暴：给 30 秒优雅退出
+    stop_grace_period: 30s
+
+    logging:
+      # 不限制的话，Docker 日志能把 NAS 的卷写满
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+
+    healthcheck:
+      # 配了 server.token 后 /api/stats 会返回 401，那也算「服务活着」，
+      # 所以这里只要求端口有应答（200 或 401 都判健康），不校验 JSON。
+      test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/api/stats | grep -qE '^(200|401)$'"]
+      interval: 30s
+      timeout: 6s
+      start_period: 60s
+      retries: 3

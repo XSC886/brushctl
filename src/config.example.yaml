@@ -1,0 +1,57 @@
+# brushctl 配置示例：复制为 config.yaml 后按需改
+server:
+  host: 127.0.0.1
+  port: 8787
+  # 面板口令，空则不鉴权（仅本机）
+  token: ""
+
+db:
+  path: ./data/brushctl.sqlite3
+
+farm:
+  # 相对路径，跟着项目走；换机器/换目录都不用改。
+  extension_dir: "./patches/stj_ext_patched"
+  slots: 4                      # 浏览器槽位数 = 最大并发课程账号数
+  headless: true
+  stealth: true                 # 抹 navigator.webdriver
+  profile_root: ./data/profiles
+  locale: "zh-CN"
+  timezone: "Asia/Shanghai"
+  # 前台调试时把 headless 改成 false，其它不变
+  chromium_args:
+    - --disable-extensions-except={extension_dir}
+    - --load-extension={extension_dir}
+    - --disable-background-timer-throttling
+    - --disable-renderer-backgrounding
+    - --disable-backgrounding-occluded-windows
+    - --disable-features=CalculateNativeWinOcclusion
+    - --disable-blink-features=AutomationControlled
+    - --mute-audio
+    - --no-first-run
+    - --no-default-browser-check
+
+pool:
+  # 单次请求因 4002 换号的最大次数
+  max_rotate: 3
+  # 冷却策略：日切(quota) / 固定分钟(cooldown_minutes)
+  on_quota_exhausted: daily_reset
+  cooldown_minutes: 60
+  # 每 N 次解题后主动校验 energy
+  energy_check_every: 20
+  lease_ttl_seconds: 90
+
+scheduler:
+  poll_interval: 2.0
+  max_attempts: 3
+  task_lease_seconds: 1800
+  # 同一 learner 两次任务的最小间隔，防抖
+  learner_gap_seconds: 30
+
+dxst:
+  api_host: "https://www.daxuesoutijiang.com"
+  api_college_host: "https://www.daxuesoutijiang.com"
+  app_id: "collegepcpi"
+  vcname: "1.18.1"
+  vc: 1181
+  os: "win"
+  source_app_id: "edge"
