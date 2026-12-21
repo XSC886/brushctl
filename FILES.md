@@ -1,7 +1,8 @@
 # 项目文件路径
 
-注：公开仓库不包含 `src/data.seed/`（种子数据）和本地部署用的 `config.docker.yaml`
-（请从 `config.docker.example.yaml` 复制）；下面仍保留它们的位置说明。
+注：公开仓库不包含 `src/data.seed/brushctl.sqlite3`（种子数据库）、`src/data.seed/quiz_bank.json`
+（题库）和本地部署用的 `config.docker.yaml`（请从 `config.docker.example.yaml` 复制）；
+下面仍保留它们的位置说明。
 
 格式：路径  # 简要说明。patches 下的一百多个 js 是搜题酱扩展的页面脚本，只在目录上统一说明。
 

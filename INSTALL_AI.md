@@ -3,9 +3,10 @@
 > 目标读者：另一个 AI 或自动化系统。按顺序执行，每步都有**可验证的成功判据**。
 > 不要跳过验证 —— 这项目最常见的失败都是「看起来启动了但浏览器起不来」。
 
-> **公开仓库说明**：仓库不包含 `config.docker.yaml` 和 `src/data.seed/`。
+> **公开仓库说明**：仓库不包含 `config.docker.yaml`、`src/data.seed/brushctl.sqlite3`
+> 和 `src/data.seed/quiz_bank.json`（字体反混淆文件和扩展已随仓库提供）。
 > 部署前先 `cp config.docker.example.yaml config.docker.yaml`；
-> 未自备种子时 §6 的 ⑥ 会不通过（扩展 ⑤ 已随仓库提供），这是预期行为。
+> 未自备种子数据库 / 题库时 §6 的 ⑥ 会不通过，这是预期行为。
 
 ---
 

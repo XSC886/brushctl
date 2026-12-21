@@ -11,9 +11,10 @@
 | 内容 | 说明 |
 |---|---|
 | `config.docker.yaml` | 首次使用先 `cp config.docker.example.yaml config.docker.yaml`（真实口令不要提交到仓库） |
-| `src/data.seed/` | 种子数据（数据库快照 / 题库 / 字体表）。不提供也能启动（首次启动自动建空库）；需要预置数据时把文件放进该目录 |
+| `src/data.seed/brushctl.sqlite3`、`src/data.seed/quiz_bank.json` | 种子数据库（含账号登录态）和题库，不随仓库提供。没有它们也能启动（首次启动自动建空库、题库从零开始）；需要预置时把文件放进该目录 |
 
-已打补丁的搜题酱扩展 `src/patches/stj_ext_patched/` **随仓库提供**，示例配置里默认启用。
+已打补丁的搜题酱扩展 `src/patches/stj_ext_patched/`，以及章节测验字体反混淆文件
+`src/data.seed/cxfont_table.json`、`font_fix.json`、`lib/TyprMd5.js` **随仓库提供**。
 
 ---
 
@@ -276,9 +277,10 @@ profile 只是浏览器缓存。删了下次启动重新加载 Cookie 即可。
 
 ## 十、全部打进镜像（开箱即用）
 
-> 注：公开仓库默认**不带** `src/data.seed/`（见开头「仓库说明」）。
-> 自行把种子数据放进 `src/data.seed/` 后重新构建镜像，下面这条「开箱即用」的
-> 流程才成立；不放种子也能启动，只是首次为空白数据。
+> 注：公开仓库默认**不带** `src/data.seed/brushctl.sqlite3`（种子数据库）和
+> `src/data.seed/quiz_bank.json`（题库），见开头「仓库说明」。自行把它们放进
+> `src/data.seed/` 后重新构建镜像，下面这条「开箱即用」的流程才成立；
+> 不放种子也能启动，只是首次为空白数据。
 
 镜像里已经带了**种子数据**，第一次启动就能直接用，不用额外准备：
 

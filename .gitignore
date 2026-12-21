@@ -6,8 +6,9 @@ config.docker.yaml
 volumes/
 src/data/
 
-# ---- 种子数据（数据库快照 / 题库 / 字体表，按需自备，不入库）----
-src/data.seed/
+# ---- 种子数据：数据库（含真实 Cookie）和题库不入库；字体反混淆文件随仓库提供 ----
+src/data.seed/brushctl.sqlite3*
+src/data.seed/quiz_bank.json
 
 # ---- Python ----
 __pycache__/

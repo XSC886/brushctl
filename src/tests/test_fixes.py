@@ -2363,10 +2363,14 @@ class TestSeedDataNotOverwrite(unittest.TestCase):
         seed = Path("data.seed")
         if not seed.is_dir():
             self.skipTest("没有 data.seed")
+        # 字体反混淆文件随仓库提供；数据库 / 题库只在本机部署时才有。
+        self.assertTrue((seed / "cxfont_table.json").is_file())
+        self.assertTrue((seed / "font_fix.json").is_file())
+        self.assertTrue((seed / "lib" / "TyprMd5.js").is_file())
+        if not (seed / "brushctl.sqlite3").is_file() or not (seed / "quiz_bank.json").is_file():
+            self.skipTest("公开仓库不含种子数据库 / 题库（仅字体反混淆文件随仓库提供）")
         self.assertTrue((seed / "brushctl.sqlite3").is_file())
         self.assertTrue((seed / "quiz_bank.json").is_file())
-        self.assertTrue((seed / "cxfont_table.json").is_file())
-        self.assertTrue((seed / "lib" / "TyprMd5.js").is_file())
 
 
 class TestQuestionTextMustBeFullBlock(unittest.TestCase):
