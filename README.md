@@ -1,6 +1,17 @@
-# brushctl 容器版（群晖 / Linux）
+# 学习通多账号刷课任务序列
 
-多账号后台刷课 / 解题编排器的容器化版本。
+> BrushCtl 容器版 · 多账号后台刷课 / 解题编排器（群晖 / Linux Docker）
+
+<p align="center">
+  <img src="docs/screenshots/mobile-overview.png" width="30%" alt="概览">
+  <img src="docs/screenshots/mobile-courses.png" width="30%" alt="课程">
+  <img src="docs/screenshots/mobile-tasks.png" width="30%" alt="任务">
+</p>
+<p align="center">
+  <img src="docs/screenshots/mobile-learners.png" width="30%" alt="学习者">
+  <img src="docs/screenshots/mobile-pool.png" width="30%" alt="号池">
+  <img src="docs/screenshots/mobile-settings.png" width="30%" alt="系统设置">
+</p>
 
 ---
 
