@@ -1915,12 +1915,8 @@ function renderSettings(c) {
         </select>`)}
     ${row('访问口令', '', `<div class="inline">
         <input id="cfg-token" class="w-token" type="text" placeholder="${c.has_token ? '已设置（留空不改）' : '未设置：只允许本机访问'}" autocomplete="off">
-        <button class="danger" onclick="$('#cfg-token').value='';saveSettings(true)">清除口令</button></div>
-        <div class="hint">设了之后所有 /api 都要带这个口令；清空需点「清除口令」</div>`)}
-    ${row('监听地址', '只读', `<div class="ro">${esc(c.host)}:${esc(c.port)}</div>`)}
-    ${row('时区 / 语言', '只读', `<div class="ro">${esc(c.timezone)} / ${esc(c.locale)}</div>`)}
-    ${row('扩展目录', '只读', `<div class="ro" title="${esc(c.extension_dir)}">${esc(c.extension_dir)}</div>`)}
-    ${row('启动参数', '只读', `<div class="ro wrap" title="${esc((c.chromium_args || []).join(' '))}">${esc((c.chromium_args || []).join(' '))}</div>`)}
+        ${c.has_token ? `<button class="danger" onclick="$('#cfg-token').value='';saveSettings(true)">清除口令</button>` : ''}</div>
+        <div class="hint">设了之后所有 /api 都要带这个口令${c.has_token ? '；清空需点「清除口令」' : ''}</div>`)}
     <div class="form-foot"><button class="primary" onclick="saveSettings()">保存设置</button></div>`;
 }
 

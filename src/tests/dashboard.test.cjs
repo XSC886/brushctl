@@ -400,3 +400,15 @@ test('任务页有清除已完成按钮', () => {
   assert.match(html, /clearDoneTasks\(\)/);
   assert.match(html, /清除已完成/);
 });
+
+test('系统设置只显示可改项，不显示只读技术信息', () => {
+  const h = harness();
+  h.run(`renderSettings({slots: 2, headless: true, has_token: false, host: '0.0.0.0', port: 8787,
+    timezone: 'Asia/Shanghai', locale: 'zh-CN', extension_dir: '/app/patches', chromium_args: ['--x']})`);
+  const html = h.el('#settings').innerHTML;
+  assert.match(html, /槽位数/);
+  assert.match(html, /访问口令/);
+  assert.doesNotMatch(html, /只读/);
+  assert.doesNotMatch(html, /监听地址|时区 \/ 语言|扩展目录|启动参数/);
+  assert.doesNotMatch(html, /清除口令/, '没有口令时不显示清除按钮');
+});
