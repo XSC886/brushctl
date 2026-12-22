@@ -1269,11 +1269,13 @@ async function openCourseWindow(id) {
     + '<button data-cmd="text">输入</button><button data-cmd="Enter">回车</button><button data-cmd="Backspace">退格</button>'
     + '<button data-cmd="force" hidden>强制打开</button>'
     + '<span class="rb-status">正在打开浏览器…</span><button data-cmd="close">关闭</button></div>'
-    + '<div class="rb-stage"><img draggable="false" alt="课程画面，可点击或滑动"></div>';
+    + '<div class="rb-stage loading"><div class="rb-loading"><i></i><span>正在加载课程画面…</span></div>'
+    + '<img draggable="false" alt="课程画面，可点击或滑动"></div>';
   document.body.append(d); d.showModal();
   document.activeElement?.blur?.();
   document.body.classList.add('modal-open');
   const img = d.querySelector('img'), status = d.querySelector('.rb-status');
+  const stage = d.querySelector('.rb-stage');
   const forceBtn = d.querySelector('[data-cmd="force"]');
   let path, timer, busyNow = false, start, moved, lastMove = 0;
   const queue = [];
@@ -1290,7 +1292,14 @@ async function openCourseWindow(id) {
     let unchanged = false;
     try {
       const r = await api(path + '/screen', {body:queue.shift() || {}, timeoutMs:16000});
-      if (r.image) img.src = 'data:image/jpeg;base64,' + r.image;
+      if (r.image) {
+        img.src = 'data:image/jpeg;base64,' + r.image;
+        stage.classList.remove('loading');
+      } else if (r.status === 'open') {
+        stage.classList.remove('loading');   // unchanged：沿用上一帧
+      } else if (r.status === 'starting' || r.status === 'retry') {
+        stage.classList.add('loading');
+      }
       unchanged = !!r.unchanged;
       status.textContent = r.message || '正在加载全部课程…';
       if (r.status === 'closed') { toast(r.message || '窗口已关闭', true); d.close(); return; }
@@ -1301,6 +1310,7 @@ async function openCourseWindow(id) {
   }
   function send(op, args = {}) {
     if (!path || queue.length > 15) return;
+    if (op === 'home' || op === 'back') stage.classList.add('loading');
     if (op === 'scroll' && queue.at(-1)?.op === op) queue.at(-1).dy += args.dy;
     else queue.push({op, ...args});
     pump();

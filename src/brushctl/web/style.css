@@ -648,7 +648,18 @@ dialog.rb::backdrop { background: rgba(6, 10, 18, .72); }
 .rb-bar button:hover { background: rgba(255, 255, 255, .16); }
 .rb-bar button[data-cmd=close] { background: #a64b49; border-color: #a64b49; }
 .rb-status { flex: 1 1 140px; min-width: 0; font-size: 12.5px; color: #aebbd0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rb-stage { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 6px; background: #080d16; }
+.rb-stage { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 6px; background: #080d16; position: relative; }
+.rb-loading {
+  display: none; position: absolute; inset: 0; z-index: 1; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px; color: #aebbd0; font-size: 13px; background: #080d16;
+}
+.rb-loading i {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, .16); border-top-color: #6ea8ff;
+  animation: spin .8s linear infinite;
+}
+.rb-stage.loading .rb-loading { display: flex; }
+.rb-stage.loading img { visibility: hidden; }
 .rb-stage img {
   display: block; margin: auto; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none;
   width: min(100%, calc((97dvh - 56px) * 1200 / 780)); aspect-ratio: 1200 / 780; height: auto; background: #111b2b;
