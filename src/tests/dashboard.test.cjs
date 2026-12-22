@@ -410,5 +410,6 @@ test('系统设置只显示可改项，不显示只读技术信息', () => {
   assert.match(html, /访问口令/);
   assert.doesNotMatch(html, /只读/);
   assert.doesNotMatch(html, /监听地址|时区 \/ 语言|扩展目录|启动参数/);
+  assert.doesNotMatch(html, /cfg-headless|可见窗口/, '容器里没有显示器，不显示浏览器模式');
   assert.doesNotMatch(html, /清除口令/, '没有口令时不显示清除按钮');
 });

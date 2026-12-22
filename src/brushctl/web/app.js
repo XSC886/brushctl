@@ -1909,10 +1909,6 @@ function renderSettings(c) {
   $('#settings').innerHTML = `
     ${row('槽位数', '同时跑几个浏览器', `<div class="inline"><input id="cfg-slots" class="w-slots" type="number" min="1" max="8" value="${esc(c.slots)}" inputmode="numeric">
         <span class="hint">1–8，改完需重启服务</span></div>`)}
-    ${row('浏览器', '任务槽位的显示方式', `<select id="cfg-headless" style="max-width:220px">
-          <option value="true" ${c.headless ? 'selected' : ''}>无窗口（后台运行）</option>
-          <option value="false" ${!c.headless ? 'selected' : ''}>可见窗口</option>
-        </select>`)}
     ${row('访问口令', '', `<div class="inline">
         <input id="cfg-token" class="w-token" type="text" placeholder="${c.has_token ? '已设置（留空不改）' : '未设置：只允许本机访问'}" autocomplete="off">
         ${c.has_token ? `<button class="danger" onclick="$('#cfg-token').value='';saveSettings(true)">清除口令</button>` : ''}</div>
@@ -1928,7 +1924,7 @@ async function saveSettings(forceToken) {
     const slotsText = $('#cfg-slots').value.trim();
     const slots = Number(slotsText);
     if (!Number.isInteger(slots) || slots < 1 || slots > 8) { toast('槽位数需为 1–8 的整数', true); return; }
-    const body = { slots, headless: $('#cfg-headless').value === 'true' };
+    const body = { slots };
     // token：输入框留空 = 不改（用"清除"按钮才会送空串把口令删掉）。
     const tok = $('#cfg-token') ? $('#cfg-token').value.trim() : '';
     if (forceToken === true) body.token = '';
