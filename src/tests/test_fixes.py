@@ -2685,3 +2685,12 @@ class TestBrowseWindowOptimizations(unittest.TestCase):
         self.assertIn("强制打开", src)
         self.assertIn("force=1", src)
         self.assertIn("unchanged", src)
+
+
+class TestSqliteWriteLatency(unittest.TestCase):
+    """群晖磁盘上 SQLite 写提交不能走 synchronous=FULL（每次 fsync 300~500ms）。"""
+
+    def test_每个连接都设置_synchronous_NORMAL(self):
+        from brushctl.db import db
+        val = db().conn().execute("PRAGMA synchronous").fetchone()[0]
+        self.assertEqual(val, 1, "synchronous 应为 NORMAL(1)，否则每次写都 fsync 会卡")

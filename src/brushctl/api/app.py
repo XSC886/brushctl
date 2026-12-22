@@ -150,11 +150,6 @@ class LabelIn(BaseModel):
     label: str
 
 
-class LabelIn(BaseModel):
-    """只改备注名。"""
-    label: str
-
-
 class TaskIn(BaseModel):
     learner_id: int
     kind: str = "brush"
@@ -233,27 +228,6 @@ def pool_rename(aid: int, body: LabelIn) -> dict[str, Any]:
         raise HTTPException(404, "账号不存在")
     if db().one("SELECT 1 FROM dx_account WHERE label=? AND id<>?", (name, aid)):
         raise HTTPException(409, f"备注「{name}」已被别的账号占用")
-    db().exec("UPDATE dx_account SET label=? WHERE id=?", (name, aid))
-    return {"ok": True, "id": aid, "label": name}
-
-
-def _clean_label(label: str) -> str:
-    name = (label or "").strip()
-    if not name:
-        raise HTTPException(400, "备注不能为空")
-    if len(name) > 40:
-        raise HTTPException(400, "备注太长（最多 40 个字）")
-    return name
-
-
-@app.patch("/api/pool/{aid}")
-def pool_rename(aid: int, body: LabelIn) -> dict[str, Any]:
-    """改号池账号的备注名（原来只能删了重加）。"""
-    name = _clean_label(body.label)
-    if not db().one("SELECT 1 FROM dx_account WHERE id=?", (aid,)):
-        raise HTTPException(404, "账号不存在")
-    if db().one("SELECT 1 FROM dx_account WHERE label=? AND id<>?", (name, aid)):
-        raise HTTPException(409, "备注「%s」已被别的账号占用" % name)
     db().exec("UPDATE dx_account SET label=? WHERE id=?", (name, aid))
     return {"ok": True, "id": aid, "label": name}
 
@@ -421,18 +395,6 @@ def learner_rename(lid: int, body: LabelIn) -> dict[str, Any]:
         raise HTTPException(404, "学习者不存在")
     if db().one("SELECT 1 FROM learner WHERE label=? AND id<>?", (name, lid)):
         raise HTTPException(409, f"备注「{name}」已被别的学习者占用")
-    db().exec("UPDATE learner SET label=? WHERE id=?", (name, lid))
-    return {"ok": True, "id": lid, "label": name}
-
-
-@app.patch("/api/learners/{lid}")
-def learner_rename(lid: int, body: LabelIn) -> dict[str, Any]:
-    """改学习者备注名（账号本身不动，Cookie 也保留）。"""
-    name = _clean_label(body.label)
-    if not db().one("SELECT 1 FROM learner WHERE id=?", (lid,)):
-        raise HTTPException(404, "学习者不存在")
-    if db().one("SELECT 1 FROM learner WHERE label=? AND id<>?", (name, lid)):
-        raise HTTPException(409, "备注「%s」已被别的学习者占用" % name)
     db().exec("UPDATE learner SET label=? WHERE id=?", (name, lid))
     return {"ok": True, "id": lid, "label": name}
 

@@ -193,6 +193,11 @@ class Database:
             c = sqlite3.connect(self.path, timeout=10, isolation_level=None)
             c.row_factory = sqlite3.Row
             c.execute("PRAGMA foreign_keys=ON")
+            # WAL 模式推荐 synchronous=NORMAL：默认的 FULL 每次提交都 fsync，
+            # 在群晖机械盘 / 网络卷上实测一次提交 300~500ms（加/删任务、写事件
+            # 都会明显卡顿）；NORMAL 只在 checkpoint 时 fsync，掉电最多丢最后
+            # 几次提交，不会损坏数据库。
+            c.execute("PRAGMA synchronous=NORMAL")
             self._local.c = c
         return c
 
