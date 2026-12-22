@@ -760,6 +760,19 @@ def task_del(tid: int) -> dict[str, str]:
     return {"ok": "1"}
 
 
+@app.post("/api/tasks/clear-done")
+def task_clear_done() -> dict[str, Any]:
+    """清除所有已完成的任务及其事件（排队/运行中/失败等其它状态不动）。"""
+    with db().tx() as c:
+        ids = [int(r[0]) for r in c.execute(
+            "SELECT id FROM task WHERE state='done'").fetchall()]
+        if ids:
+            marks = ",".join("?" for _ in ids)
+            c.execute(f"DELETE FROM task_event WHERE task_id IN ({marks})", ids)
+            c.execute(f"DELETE FROM task WHERE id IN ({marks})", ids)
+    return {"ok": "1", "deleted": len(ids)}
+
+
 @app.post("/api/tasks/{tid}/events")  # 兼容老前端写法
 def task_events_post(tid: int, limit: int = 200) -> list[dict[str, Any]]:
     return task_events(tid, limit)

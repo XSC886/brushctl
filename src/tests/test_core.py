@@ -289,8 +289,10 @@ class TestSchedulerState(unittest.TestCase):
                               slot=SimpleNamespace(start=AsyncMock()))
         result = {"total": 4, "completed": 1, "left": 3}
         asyncio.run(self.sched._execute({"attempts": 1}, ctx, AsyncMock(return_value=result)))
-        row = db().one("SELECT state, progress FROM task WHERE id=?", (self.tid,))
-        self.assertEqual(row["state"], "failed")
+        row = db().one("SELECT state, last_error, progress FROM task WHERE id=?", (self.tid,))
+        # 有章节没刷完也记为已完成（不再整条任务失败重刷），并注明失败/跳过章数
+        self.assertEqual(row["state"], "done")
+        self.assertEqual(row["last_error"], "已完成（失败/跳过 3 章）")
         self.assertEqual(uj(row["progress"])["result"], result)
         summary = progress()[0]
         self.assertEqual((summary["chapters_done"], summary["chapters_total"],

@@ -2694,3 +2694,29 @@ class TestSqliteWriteLatency(unittest.TestCase):
         from brushctl.db import db
         val = db().conn().execute("PRAGMA synchronous").fetchone()[0]
         self.assertEqual(val, 1, "synchronous 应为 NORMAL(1)，否则每次写都 fsync 会卡")
+
+
+class TestTaskDisplayAndClearDone(unittest.TestCase):
+    """任务有脚本刷不了的章节仍算已完成；任务页可一键清除已完成任务。"""
+
+    def test_清除已完成只删_done_任务及其事件(self):
+        from brushctl.api import app as api
+        from brushctl.db import db, now
+        with db().tx() as c:
+            c.execute("DELETE FROM task_event")
+            c.execute("DELETE FROM task")
+            c.execute("DELETE FROM learner")
+            c.execute("INSERT INTO learner(id,label,platform,created_at)"
+                      " VALUES(1,'t','chaoxing',?)", (now(),))
+            for state in ("done", "done", "queued", "failed", "running"):
+                cur = c.execute(
+                    "INSERT INTO task(learner_id,kind,payload,state,priority,queue_pos,"
+                    "next_run_at,created_at,updated_at) VALUES(1,'brush','{}',?,100,1,?,?,?)",
+                    (state, now(), now(), now()))
+                c.execute("INSERT INTO task_event(task_id,level,message,ts)"
+                          " VALUES(?,'info','x',?)", (cur.lastrowid, now()))
+        res = api.task_clear_done()
+        self.assertEqual(res["deleted"], 2)
+        states = sorted(r["state"] for r in db().rows("SELECT state FROM task"))
+        self.assertEqual(states, ["failed", "queued", "running"])
+        self.assertEqual(db().one("SELECT COUNT(*) n FROM task_event")["n"], 3)

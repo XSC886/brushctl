@@ -181,6 +181,7 @@
       <section id="tab-tasks" class="panel">
         <div class="toolbar">
           <button class="primary" onclick="openTask()"><svg class="ic"><use href="#i-plus"/></svg>新建任务</button>
+          <button data-busy="cleardone" onclick="clearDoneTasks()"><svg class="ic"><use href="#i-broom"/></svg>清除已完成</button>
           <span class="hint">每个学习者一条队列，刷完一门自动下一门</span>
         </div>
         <input type="hidden" id="task-filter" value="">

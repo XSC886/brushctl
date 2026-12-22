@@ -919,11 +919,15 @@ function progressCell(t) {
   if (p.result && typeof p.result === 'object') {
     const r = p.result;
     if (Array.isArray(r.chapters)) {
-      const ok = r.chapters.filter((c) => c.done || c.skipped === 'finished').length;
-      const skip = r.chapters.filter((c) => c.skipped && c.skipped !== 'finished').length;
+      const total = Number(r.total) || r.chapters.length;
+      const done = Number.isFinite(Number(r.completed))
+        ? Number(r.completed)
+        : r.chapters.filter((c) => c.ok || c.done).length;
+      const bad = (Number(r.left) || 0) + (Number(r.unsupported) || 0);
       const tail = r.chapters.length && r.chapters[r.chapters.length - 1].chapter;
-      return `<div class="prog-txt"><span class="ok-dot"></span>完成 ${ok}/${r.chapters.length} 节` +
-        `${skip ? ` · 跳过 ${skip}` : ''} · ${esc(r.course || '')} ${esc(String(r.rate || ''))}x` +
+      return `<div class="prog-txt"><span class="ok-dot"></span>完成 ${done}/${total} 节` +
+        (bad ? ` · <span class="warn">失败/跳过 ${bad} 章</span>` : '') +
+        ` · ${esc(r.course || '')} ${esc(String(r.rate || ''))}x` +
         `<div class="muted">最后一节：${esc(tail || '')}</div></div>`;
     }
     return note('已完成' + ended);
@@ -1419,6 +1423,15 @@ function delTask(id) {
     await api(`/api/tasks/${id}`, { method: 'DELETE' });
     toast('已删除');
   }, null, `deltask:${id}`);
+}
+function clearDoneTasks() {
+  const done = (cache.tasks || []).filter((t) => t.state === 'done');
+  if (!done.length) return toast('没有已完成的任务');
+  if (!confirm(`清除 ${done.length} 条已完成任务？事件记录会一起删掉。`)) return;
+  return runAction('清除已完成', async () => {
+    const r = await api('/api/tasks/clear-done', { method: 'POST' });
+    toast(`已清除 ${r.deleted ?? done.length} 条已完成任务`);
+  }, null, 'cleardone');
 }
 
 function showEvents(id) {

@@ -281,16 +281,15 @@ class Scheduler:
             else:
                 await asyncio.to_thread(self._retry, ctx, attempts, msg)
         else:
-            left = result.get("left", 0) if ctx.kind == "brush" and isinstance(result, dict) else 0
+            left = int(result.get("left", 0) or 0) if ctx.kind == "brush" and isinstance(result, dict) else 0
             # 「剩几节没做完」里要剔掉脚本根本做不了的那部分（zt/vote 投票之类），
             # 否则一门课只要有这种任务点就永远 failed、永远重刷 30 分钟。
             stuck = int(result.get("unsupported", 0) or 0) if isinstance(result, dict) else 0
-            if left:
-                state, error = "failed", f"{left} 节未完成"
-            elif stuck:
-                state, error = "done", f"已完成；另有 {stuck} 节剩下脚本做不了的任务点，需手动点一下"
-            else:
-                state, error = "done", None
+            # 脚本跑完整门课就视为已完成；有没刷完/做不了的章节只在结果里注明，
+            # 不再整条任务失败、反复重刷（用户可在面板上看到「失败/跳过 X 章」）。
+            state = "done"
+            skipped_n = left + stuck
+            error = f"已完成（失败/跳过 {skipped_n} 章）" if skipped_n else None
             if hasattr(ctx, "flush_db"):
                 await ctx.flush_db()
             await asyncio.to_thread(self._finish, tid, state, error, result, ctx.events)

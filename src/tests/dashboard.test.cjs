@@ -380,3 +380,23 @@ test('概览卡片不显示心跳', () => {
   assert.doesNotMatch(html, /播放中/);
   assert.match(html, /整节任务点已完成/);
 });
+
+test('任务有未完成章节时显示已完成并标注失败/跳过章数', () => {
+  const h = harness();
+  const html = h.run(`progressCell(${JSON.stringify({
+    state: 'done',
+    progress: JSON.stringify({result: {
+      course: '示例课程', rate: 1, total: 4, completed: 2, left: 1, unsupported: 1,
+      chapters: [{chapter: '1', ok: true}, {chapter: '2', ok: true},
+        {chapter: '3', ok: false}, {chapter: '4', ok: false, unsupported: ['vote']}],
+    }}),
+  })})`);
+  assert.match(html, /完成 2\/4 节/);
+  assert.match(html, /失败\/跳过 2 章/);
+});
+
+test('任务页有清除已完成按钮', () => {
+  const html = readFileSync(join(__dirname, '../brushctl/web/index.html'), 'utf8');
+  assert.match(html, /clearDoneTasks\(\)/);
+  assert.match(html, /清除已完成/);
+});
