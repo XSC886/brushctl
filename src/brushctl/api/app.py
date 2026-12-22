@@ -1115,9 +1115,9 @@ def login_platforms() -> dict[str, Any]:
 
 
 @app.post("/api/learners/{lid}/browse")
-def learner_browse(lid: int):
+def learner_browse(lid: int, force: int = Query(0, ge=0, le=1)):
     try:
-        return browse_manager.open(lid)
+        return browse_manager.open(lid, force=bool(force))
     except KeyError:
         raise HTTPException(404, '学习者不存在')
 

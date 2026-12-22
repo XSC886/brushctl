@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import os
 import threading
 import time
@@ -23,15 +24,25 @@ from typing import Any, Mapping
 
 from ..config import get_config
 from ..db import db, uj
-from ..farm.browser import (CHROMIUM_CHANNEL, _cookie_domain, extension_args,
-                            merge_chromium_args)
+from ..farm.browser import (CHROMIUM_CHANNEL, ROOT_DOMAINS, _cookie_domain,
+                            extension_args, merge_chromium_args)
+from ..farm.chaoxing import COURSE_LIST_URL
 
 HOME = {
-    "chaoxing": "https://mooc1.chaoxing.com/visit/interaction",
+    # 直接打开新版「总课程」页：每张课程卡自带任务点进度，不用再点「体验新版」。
+    "chaoxing": COURSE_LIST_URL,
     "zhihuishu": "https://www.zhihuishu.com/studentHome",
     "welearn": "https://welearn.sflep.com/user.aspx",
     "ouchn": "https://lms.ouchn.cn/",
 }
+
+# 「打开浏览器」只允许停留在平台域名内（含搜题酱），防止误点外链跑到别的站。
+ALLOWED_DOMAINS = tuple(ROOT_DOMAINS)
+
+
+def _host_allowed(host: str) -> bool:
+    host = (host or "").lower()
+    return any(host == d or host.endswith("." + d) for d in ALLOWED_DOMAINS)
 
 
 def can_show_window() -> bool:
@@ -54,6 +65,7 @@ class BrowseSession:
         self.started_at = time.time()
         self.action = time.monotonic()
         self._ctx: Any = None
+        self.last_digest: bytes | None = None   # 上一帧截图的 md5，用来跳过长传重复画面
 
     def public(self) -> dict[str, Any]:
         return {
@@ -267,31 +279,36 @@ class BrowseManager:
             if seeded:
                 s.message = f"已载入搜题酱账号：{seeded}"
             page = ctx.pages[0] if ctx.pages else await ctx.new_page()
+            with self._sessions_lock:
+                s.message = "正在加载全部课程…"
             await page.goto(s.url, wait_until="domcontentloaded", timeout=60_000)
             # 扩展首次启动可能另开欢迎页，不能让它覆盖全部课程。
             for other in ctx.pages:
                 if other != page:
-                    await other.close()
+                    try:
+                        await other.close()
+                    except Exception:  # noqa: BLE001
+                        pass
             await page.bring_to_front()
             if s.status == 'closed':
                 return
-            s.status = 'open'
-            s.message = ('已载入搜题酱账号：' + seeded if seeded else '浏览器已打开')
-            s.touch = time.monotonic()
+            # 先把状态字段准备好再切 open，避免 screen() 恰好读到半初始化状态。
             s.guard = asyncio.Lock()
+            s.touch = time.monotonic()
+            s.message = ('已载入搜题酱账号：' + seeded if seeded else '浏览器已打开')
+            s.status = 'open'
             while s.status == 'open':
                 await asyncio.sleep(3)
                 if s.status != "open":
                     return
                 if time.monotonic() - s.touch > 100 or time.monotonic() - s.action > 900:
+                    # 保留会话给前端读一次具体原因（下次 open 时再清理）
                     s.status = 'closed'
-                    with self._sessions_lock:
-                        self.sessions.pop(s.sid, None)
+                    s.message = '长时间无操作，窗口已自动关闭'
                     return
                 if not ctx.pages:
                     s.status = 'closed'
-                    with self._sessions_lock:
-                        self.sessions.pop(s.sid, None)
+                    s.message = '页面已关闭，窗口已关闭'
                     return
         except asyncio.CancelledError:
             with self._sessions_lock:
@@ -317,47 +334,73 @@ class BrowseManager:
         from urllib.parse import urlsplit
         with self._sessions_lock:
             s = self.sessions.get(sid)
-            if not s or s.status in ('error', 'closed'):
-                return {'status': 'closed', 'message': '窗口已关闭或启动失败，请重新打开'}
+            if not s:
+                return {'status': 'closed', 'message': '窗口已关闭或不存在，请重新打开'}
+            if s.status == 'error':
+                return {'status': 'closed',
+                        'message': s.message or '窗口启动失败，请重新打开'}
+            if s.status == 'closed':
+                return {'status': 'closed',
+                        'message': s.message or '窗口已关闭或启动失败，请重新打开'}
             if s.status != 'open':
-                return {'status': 'starting'}
+                return {'status': 'starting', 'message': s.message or '正在启动浏览器'}
 
         async def draw():
             async with s.guard:
                 s.touch = time.monotonic()
-                pages = s._ctx.pages
+                pages = s._ctx.pages if s._ctx is not None else []
+                if not pages:
+                    return {'status': 'closed', 'message': '页面已关闭，窗口已关闭'}
                 page = pages[-1]
                 op = command.get('op', 'frame')
                 if op != 'frame':
                     s.action = s.touch
                 if op == 'home':
                     for child in pages[1:]:
-                        await child.close()
+                        try:
+                            await child.close()
+                        except Exception:  # noqa: BLE001
+                            pass
                     page = pages[0]
-                    await page.goto(s.url, wait_until='commit', timeout=7000)
+                    try:
+                        await page.goto(s.url, wait_until='commit', timeout=7000)
+                    except Exception:  # noqa: BLE001 跳转慢也在加载中，下面照常截图
+                        pass
                 elif op == 'back':
                     if len(pages) > 1:
-                        await page.close()
+                        try:
+                            await page.close()
+                        except Exception:  # noqa: BLE001
+                            pass
                         page = pages[-2]
                     else:
-                        await page.go_back(wait_until='commit', timeout=7000)
+                        try:
+                            await page.go_back(wait_until='commit', timeout=7000)
+                        except Exception:  # noqa: BLE001
+                            pass
                 host = urlsplit(page.url).hostname or ''
-                if not any(host == d or host.endswith('.' + d) for d in ('chaoxing.com', 'daxuesoutijiang.com')):
+                if not _host_allowed(host):
                     return {'status': 'blocked', 'message': '请返回全部课程'}
                 if op in ('click', 'scroll', 'move'):
-                    x = max(0, min(1199, int(command['x'])))
-                    y = max(0, min(779, int(command['y'])))
+                    x = max(0, min(1199, int(command.get('x', 0))))
+                    y = max(0, min(779, int(command.get('y', 0))))
                     await page.mouse.move(x, y)
                     if op == 'click':
                         await page.mouse.click(x, y)
                     if op == 'scroll':
-                        await page.mouse.wheel(0, max(-1200, min(1200, int(command['dy']))))
+                        await page.mouse.wheel(0, max(-1200, min(1200, int(command.get('dy', 0)))))
                 elif op == 'text':
-                    await page.keyboard.insert_text(str(command['text'])[:500])
-                elif op == 'key' and command.get('key') in ('Enter','Backspace','Tab','Escape'):
+                    await page.keyboard.insert_text(str(command.get('text', ''))[:500])
+                elif op == 'key' and command.get('key') in ('Enter', 'Backspace', 'Tab', 'Escape'):
                     await page.keyboard.press(command['key'])
                 image = await page.screenshot(type='jpeg', quality=64, timeout=4500)
-                return {'status': 'open', 'message': s.message, 'image': base64.b64encode(image).decode()}
+                digest = hashlib.md5(image).digest()
+                if digest == s.last_digest:
+                    # 画面没变：不重复传 base64，前端继续显示上一帧即可
+                    return {'status': 'open', 'message': s.message, 'unchanged': True}
+                s.last_digest = digest
+                return {'status': 'open', 'message': s.message,
+                        'image': base64.b64encode(image).decode()}
 
         future = self._submit(draw())
         try:
@@ -383,12 +426,16 @@ class BrowseManager:
         if busy and not force:
             return {"ok": False, "reason": "learner_busy", "task": busy,
                     "message": (f"这个学习者还有任务 #{busy['id']} 在{'跑' if busy['state'] == 'running' else '排队'}，"
-                                "同一账号两处登录会把刷课页面顶回首页。要强行查看请再点一次「强制打开」。")}
+                                "同一账号两处登录会把刷课页面顶回首页。要强行查看请点「强制打开」。")}
         platform = (lr["platform"] or "chaoxing").lower()
         target = url or HOME.get(platform) or HOME["chaoxing"]
         sid = uuid.uuid4().hex
         s = BrowseSession(sid, learner_id, lr["label"], platform, target)
         with self._sessions_lock:
+            # 清掉已经结束的旧会话，避免 sessions 字典无限累积
+            for old_sid, old in list(self.sessions.items()):
+                if old.status in ('error', 'closed') and old._ctx is None:
+                    self.sessions.pop(old_sid, None)
             if any(x.status in ('starting', 'open') for x in self.sessions.values()):
                 return {'ok': False, 'message': '已有浏览器窗口，请先关闭或等待空闲回收'}
             self.sessions[sid] = s

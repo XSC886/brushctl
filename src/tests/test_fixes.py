@@ -2608,3 +2608,80 @@ class TestNewCourseListScan(unittest.TestCase):
         finally:
             db().exec("DELETE FROM course WHERE learner_id=?", (lid,))
             db().exec("DELETE FROM learner WHERE id=?", (lid,))
+
+
+class TestBrowseWindowOptimizations(unittest.TestCase):
+    """「打开浏览器」的修复点：新版课程页、平台域名白名单、错误信息、强制打开、会话清理。"""
+
+    def test_默认打开新版总课程页(self):
+        from brushctl.api import browse
+        from brushctl.farm import chaoxing
+        self.assertEqual(browse.HOME["chaoxing"], chaoxing.COURSE_LIST_URL)
+
+    def test_允许平台域名(self):
+        from brushctl.api.browse import _host_allowed
+        for host in ("mooc2-ans.chaoxing.com", "www.xuexitong.com",
+                     "www.daxuesoutijiang.com", "www.zhihuishu.com",
+                     "welearn.sflep.com", "lms.ouchn.cn"):
+            self.assertTrue(_host_allowed(host), host)
+        for host in ("evil.com", "chaoxing.com.evil.test", "example.org", ""):
+            self.assertFalse(_host_allowed(host), host)
+
+    def test_错误会话返回真实原因(self):
+        import threading
+        from brushctl.api.browse import BrowseManager, BrowseSession
+        m = object.__new__(BrowseManager)
+        m.sessions = {}
+        m._sessions_lock = threading.RLock()
+        s = BrowseSession("sid-err", 1, "x", "chaoxing", "http://x")
+        s.status, s.message = "error", "TimeoutError: page.goto timeout"
+        m.sessions[s.sid] = s
+        out = m.screen(s.sid, {})
+        self.assertEqual(out["status"], "closed")
+        self.assertIn("page.goto timeout", out["message"])
+
+    def test_强制打开与清理旧会话(self):
+        import threading
+        from brushctl.api.browse import BrowseManager, BrowseSession
+        from brushctl.db import db, now
+        lid = 94
+        db().exec("INSERT OR IGNORE INTO learner(id,label,platform,status,created_at,cookies)"
+                  " VALUES(94,'bw','chaoxing','active',?, '[]')", (now(),))
+        db().exec("DELETE FROM task WHERE learner_id=?", (lid,))
+        cur = db().exec(
+            "INSERT INTO task(learner_id,kind,payload,state,priority,queue_pos,next_run_at,created_at,updated_at)"
+            " VALUES(?,?,?, 'queued',100,1,?,?,?)",
+            (lid, "brush", '{"course_id": 1}', now(), now(), now()))
+        tid = cur.lastrowid
+        try:
+            m = object.__new__(BrowseManager)
+            m.sessions = {}
+            m._sessions_lock = threading.RLock()
+            m._closed = False
+
+            def fake_submit(coro):
+                coro.close()
+                return None
+            m._submit = fake_submit
+            stale = BrowseSession("stale", lid, "x", "chaoxing", "http://x")
+            stale.status = "error"
+            m.sessions["stale"] = stale
+            refused = m.open(lid)
+            self.assertFalse(refused["ok"])
+            self.assertEqual(refused["reason"], "learner_busy")
+            self.assertIn("stale", m.sessions)   # 拒绝打开时不动已有会话
+            opened = m.open(lid, force=True)
+            self.assertTrue(opened["ok"])
+            self.assertNotIn("stale", m.sessions)  # 新开窗口时清理已结束的旧会话
+            self.assertEqual(len(m.sessions), 1)
+        finally:
+            db().exec("DELETE FROM task WHERE learner_id=?", (lid,))
+            db().exec("DELETE FROM task WHERE id=?", (tid,))
+            db().exec("DELETE FROM learner WHERE id=?", (lid,))
+
+    def test_前端支持强制打开与未变化帧(self):
+        from pathlib import Path
+        src = Path("brushctl/web/app.js").read_text(encoding="utf-8")
+        self.assertIn("强制打开", src)
+        self.assertIn("force=1", src)
+        self.assertIn("unchanged", src)

@@ -1263,12 +1263,14 @@ async function openCourseWindow(id) {
   d.innerHTML = '<div class="rb-bar">'
     + '<button data-cmd="home">全部课程</button><button data-cmd="back">返回</button>'
     + '<button data-cmd="text">输入</button><button data-cmd="Enter">回车</button><button data-cmd="Backspace">退格</button>'
+    + '<button data-cmd="force" hidden>强制打开</button>'
     + '<span class="rb-status">正在打开浏览器…</span><button data-cmd="close">关闭</button></div>'
     + '<div class="rb-stage"><img draggable="false" alt="课程画面，可点击或滑动"></div>';
   document.body.append(d); d.showModal();
   document.activeElement?.blur?.();
   document.body.classList.add('modal-open');
   const img = d.querySelector('img'), status = d.querySelector('.rb-status');
+  const forceBtn = d.querySelector('[data-cmd="force"]');
   let path, timer, busyNow = false, start, moved, lastMove = 0;
   const queue = [];
   function stop() {
@@ -1281,14 +1283,17 @@ async function openCourseWindow(id) {
   async function pump() {
     if (!path || busyNow || !d.isConnected) return;
     clearTimeout(timer); busyNow = true;
+    let unchanged = false;
     try {
       const r = await api(path + '/screen', {body:queue.shift() || {}, timeoutMs:16000});
       if (r.image) img.src = 'data:image/jpeg;base64,' + r.image;
+      unchanged = !!r.unchanged;
       status.textContent = r.message || '正在加载全部课程…';
-      if (r.status === 'closed') { toast(r.message,true); d.close(); return; }
+      if (r.status === 'closed') { toast(r.message || '窗口已关闭', true); d.close(); return; }
     } catch (e) { status.textContent = e.message; }
     finally { busyNow = false; }
-    if (d.isConnected) timer = setTimeout(pump, queue.length ? 0 : document.hidden ? 5000 : 550);
+    // 画面没变时放慢轮询；有排队指令（点击/滚动等）仍然立刻发。
+    if (d.isConnected) timer = setTimeout(pump, queue.length ? 0 : document.hidden ? 5000 : unchanged ? 1000 : 550);
   }
   function send(op, args = {}) {
     if (!path || queue.length > 15) return;
@@ -1296,10 +1301,28 @@ async function openCourseWindow(id) {
     else queue.push({op, ...args});
     pump();
   }
+  async function begin(force) {
+    if (forceBtn) forceBtn.hidden = true;
+    try {
+      const r = await api('/api/learners/' + id + '/browse' + (force ? '?force=1' : ''), {method:'POST'});
+      if (!r.ok) {
+        if (r.reason === 'learner_busy' && !force) {
+          status.textContent = String(r.message || '').replace(/。?要强行.*$/, '') + '。可点「强制打开」';
+          if (forceBtn) forceBtn.hidden = false;
+          return;
+        }
+        throw Error(r.message || '打开失败');
+      }
+      path = '/api/browse/' + r.sid;
+      if (!d.isConnected) return stop();
+      pump();
+    } catch (e) { toast(e.message, true); d.close(); }
+  }
   d.onclick = e => {
     const op = e.target.closest?.('[data-cmd]')?.dataset.cmd;
     if (!op) return;
     if (op === 'close') return d.close();
+    if (op === 'force') return begin(true);
     if (op === 'text') { const text = prompt('输入到当前选中的输入框'); if (text) send(op,{text}); }
     else if (op === 'Enter' || op === 'Backspace') send('key',{key:op});
     else send(op);
@@ -1317,13 +1340,7 @@ async function openCourseWindow(id) {
   img.onpointerup = e => { if (start && !moved) send('click',point(e)); start=null; };
   img.onpointercancel = () => { start=null; };
   img.onwheel = e => { e.preventDefault(); send('scroll',{...point(e),dy:e.deltaY}); };
-  try {
-    const r = await api('/api/learners/' + id + '/browse',{method:'POST'});
-    if (!r.ok) throw Error(r.message.split('要强行')[0]);
-    path = '/api/browse/' + r.sid;
-    if (!d.isConnected) return stop();
-    pump();
-  } catch (e) { toast(e.message,true); d.close(); }
+  await begin(false);
 }
 
 /* 把号池里的某个号设为「打开浏览器」时用的身份。
